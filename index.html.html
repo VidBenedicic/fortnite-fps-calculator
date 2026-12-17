@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>Fortnite FPS Calculator</title>
+<meta name="claude:search" content="Spletna aplikacija za oceno FPS v igri Fortnite glede na procesor, grafično kartico, RAM, ločljivost in način igranja. Vsebuje primerjavo konfiguracij, shranjevanje in zgodovino. Temen gaming videz z vijoličnimi in modrimi poudarki.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0d0e12;--p1:#15171e;--p2:#1c1f29;--bd:#2a2e3b;--tx:#e8eaf2;--mu:#8b91a5;--v:#8b5cf6;--b:#3b82f6;--ok:#34d399;--wn:#fbbf24;--er:#f87171;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#2b1d5a55,transparent),var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1{font:800 clamp(26px,5vw,44px)/1.05 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 4px;background:linear-gradient(90deg,#c4b5fd,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mu);margin:0 0 18px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px;border-bottom:1px solid var(--bd)}
+nav button{background:none;border:0;color:var(--mu);padding:10px 16px;font:600 15px inherit;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:#fff;border-color:var(--v)}
+.panel{background:var(--p1);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.f label{display:block;color:var(--mu);font-size:13px;margin-bottom:4px}
+input,select,textarea{width:100%;background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;font:inherit;margin-bottom:6px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--b);outline-offset:1px}
+.chk{display:flex!important;align-items:center;gap:6px;cursor:pointer}.chk input{width:auto;margin:0}
+.hid{display:none}.mn small{color:var(--mu);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{background:var(--p2);border:1px solid var(--bd);color:var(--tx);border-radius:9px;padding:10px 16px;font:600 14px inherit;cursor:pointer}
+.btn:hover{border-color:var(--v)}
+.btn.main{background:linear-gradient(90deg,var(--v),var(--b));border:0;color:#fff;font-size:16px;padding:12px 26px;box-shadow:0 6px 24px #6d4aff44}
+.row input{flex:1;min-width:140px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--p2);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.card .n{font:800 clamp(34px,6vw,52px)/1 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.card.big{border-color:var(--v);background:linear-gradient(160deg,#2a1d5c,var(--p2))}
+.card.big .n{color:#fff;font-size:clamp(48px,9vw,76px)}
+.card small,.mu{color:var(--mu)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#fbbf2422;color:var(--wn);border:1px solid #fbbf2455}
+.note{background:#3b82f61a;border:1px solid #3b82f655;border-radius:10px;padding:10px 12px;margin:10px 0;color:#bcd3fb;font-size:14px}
+.bar{height:12px;background:#0d0e12;border-radius:6px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--v),var(--b));border-radius:6px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar i.l{background:linear-gradient(90deg,#5b21b6,#1d4ed8);opacity:.8}
+.bl{display:flex;justify-content:space-between;font-size:14px}
+.hz{display:flex;flex-direction:column;gap:2px}.hz b{font-size:22px}
+.ok{color:var(--ok)}.wn{color:var(--wn)}.er{color:var(--er)}
+.up{color:var(--ok)}.dn{color:var(--er)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.li:last-child{border:0}
+.seg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}.seg label{display:flex;gap:6px;align-items:center;cursor:pointer}.seg input{width:auto;margin:0}
+.m-cpu .f:not([data-k=cpu]),.m-gpu .f:not([data-k=gpu]){display:none}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:var(--v);color:#fff;padding:10px 18px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Fortnite FPS Calculator</h1>
+<p class="sub">Ocena FPS iz javnih benchmarkov in modela ozkih grl (CPU, GPU, RAM). To so ocene, ne dejanske meritve.</p>
+<nav id="nav"></nav>
+<section id="t-calc"></section>
+<section id="t-cmp" class="hid"></section>
+<section id="t-sav" class="hid"></section>
+<section id="t-add" class="hid"></section>
+</div>
+<div id="toast" role="status"></div>
+<script>
+// ===== PODATKI: ime|znamka|ocena|zanesljivost (2 znano, 1 ocenjeno iz podobnih) =====
+// CPU ocena = približen FPS, ki ga procesor zmore v DX11 High (CPU-omejeno). GPU ocena = približen FPS pri 1080p DX11 Epic (GPU-omejeno).
+const P=(s,t)=>s.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],brand:a[1],score:+a[2],conf:+a[3],type:t}});
+const CPU0=P(`Ryzen 7 9800X3D|AMD|540|2
+Ryzen 9 9950X3D|AMD|530|1
+Ryzen 7 9700X|AMD|440|1
+Ryzen 5 9600X|AMD|420|1
+Ryzen 7 7800X3D|AMD|500|2
+Ryzen 9 7950X3D|AMD|490|1
+Ryzen 9 7950X|AMD|450|1
+Ryzen 7 7700X|AMD|430|2
+Ryzen 5 7600X|AMD|410|2
+Ryzen 5 7600|AMD|390|2
+Ryzen 5 8600G|AMD|330|1
+Ryzen 7 5800X3D|AMD|400|2
+Ryzen 7 5800X|AMD|350|2
+Ryzen 7 5700X3D|AMD|380|1
+Ryzen 7 5700X|AMD|335|1
+Ryzen 5 5600X|AMD|320|2
+Ryzen 5 5600|AMD|310|2
+Ryzen 5 5500|AMD|270|1
+Ryzen 7 3700X|AMD|270|2
+Ryzen 5 3600|AMD|250|2
+Ryzen 3 3100|AMD|190|1
+Ryzen 5 2600|AMD|200|2
+Ryzen 5 1600|AMD|170|1
+Core Ultra 9 285K|Intel|460|1
+Core Ultra 7 265K|Intel|450|1
+Core Ultra 5 245K|Intel|400|1
+Core i9-14900K|Intel|470|2
+Core i7-14700K|Intel|450|2
+Core i5-14600K|Intel|420|2
+Core i5-14400F|Intel|370|1
+Core i9-13900K|Intel|460|2
+Core i7-13700K|Intel|440|2
+Core i5-13600K|Intel|410|2
+Core i5-13400F|Intel|350|1
+Core i9-12900K|Intel|400|2
+Core i7-12700K|Intel|380|2
+Core i5-12600K|Intel|370|2
+Core i5-12400F|Intel|320|2
+Core i3-12100F|Intel|280|2
+Core i7-11700K|Intel|310|1
+Core i5-11400F|Intel|270|1
+Core i7-10700K|Intel|280|2
+Core i5-10400F|Intel|235|2
+Core i3-10100|Intel|200|1
+Core i7-9700K|Intel|240|2
+Core i5-9400F|Intel|210|1
+Core i7-8700K|Intel|220|2
+Core i7-7700K|Intel|185|1
+Core i7-6700K|Intel|160|1`,'cpu');
+const GPU0=P(`GeForce RTX 5090|NVIDIA|520|1
+GeForce RTX 5080|NVIDIA|430|1
+GeForce RTX 5070 Ti|NVIDIA|380|1
+GeForce RTX 5070|NVIDIA|320|1
+GeForce RTX 5060 Ti|NVIDIA|250|1
+GeForce RTX 5060|NVIDIA|210|1
+GeForce RTX 4090|NVIDIA|420|2
+GeForce RTX 4080 Super|NVIDIA|360|2
+GeForce RTX 4070 Ti Super|NVIDIA|320|2
+GeForce RTX 4070 Super|NVIDIA|280|2
+GeForce RTX 4070|NVIDIA|240|2
+GeForce RTX 4060 Ti|NVIDIA|200|2
+GeForce RTX 4060|NVIDIA|170|2
+GeForce RTX 3090|NVIDIA|300|2
+GeForce RTX 3080|NVIDIA|270|2
+GeForce RTX 3070|NVIDIA|220|2
+GeForce RTX 3060 Ti|NVIDIA|200|2
+GeForce RTX 3060|NVIDIA|150|2
+GeForce RTX 3050|NVIDIA|105|1
+GeForce RTX 2080 Ti|NVIDIA|230|2
+GeForce RTX 2070 Super|NVIDIA|190|2
+GeForce RTX 2060|NVIDIA|140|2
+GeForce GTX 1660 Super|NVIDIA|120|2
+GeForce GTX 1650|NVIDIA|85|2
+GeForce GTX 1080 Ti|NVIDIA|175|2
+GeForce GTX 1070|NVIDIA|120|2
+GeForce GTX 1060 6GB|NVIDIA|90|2
+Radeon RX 9070 XT|AMD|340|1
+Radeon RX 9070|AMD|300|1
+Radeon RX 7900 XTX|AMD|340|2
+Radeon RX 7900 XT|AMD|310|2
+Radeon RX 7800 XT|AMD|270|2
+Radeon RX 7700 XT|AMD|235|1
+Radeon RX 7600|AMD|170|2
+Radeon RX 6950 XT|AMD|280|1
+Radeon RX 6800 XT|AMD|250|2
+Radeon RX 6700 XT|AMD|200|2
+Radeon RX 6600 XT|AMD|165|2
+Radeon RX 6600|AMD|145|2
+Radeon RX 5700 XT|AMD|160|2
+Radeon RX 580|AMD|80|2
+Radeon 780M (iGPU)|AMD|55|1
+Radeon Vega 8 (iGPU)|AMD|40|1
+Arc B580|Intel|185|1
+Arc A770|Intel|150|1
+Arc A750|Intel|135|1
+Arc A380|Intel|60|1
+Intel UHD 730 (iGPU)|Intel|25|1`,'gpu');
+// ===== MODEL =====
+const cpuM={perf:1.15,dx11:1,dx12:.97,pmh:1.08},gpuM={perf:1.6,dx11:1,dx12:.95,pmh:1.45};
+const cpuP={Low:1,Medium:.97,High:.93,Epic:.88},gpuP={Low:2,Medium:1.5,High:1.2,Epic:1};
+const resC={'1080p':1,'1440p':.97,'4K':.95},resG={'1080p':1,'1440p':.62,'4K':.32};
+const MODES={perf:'Performance Mode',dx11:'DirectX 11',dx12:'DirectX 12'};
+const CFG={'1x16':16,'2x8':16,'2x16':32,'2x32':64};
+const SC=[['Performance Mode – Low Settings','perf','Low'],['Performance Mode – High Meshes','pmh','Low'],['DirectX 12 – Low Settings','dx12','Low'],['DirectX 12 – High Settings','dx12','High']];
+const ramF=s=>(s.cfg=='1x16'?.88:1)*(s.gb>=16?1:s.gb>=8?.82:.65)*(.88+.12*Math.min(s.mhz,6000)/6000);
+const core=(s,m,p,k)=>{k=k||{c:1,g:1};if(m=='perf'||m=='pmh')p='Low';
+ const c=s.cpu.score*cpuM[m]*cpuP[p]*resC[s.res]*ramF(s)*k.c,g=s.gpu.score*gpuM[m]*gpuP[p]*resG[s.res]*k.g;
+ return{c,g,f:Math.pow(Math.pow(c,-4)+Math.pow(g,-4),-.25)}};
+function calc(s,m,p){m=m||s.mode;p=p||s.preset;const a=core(s,m,p),l=core(s,m,p,{c:.68,g:.8}),e=core(s,m,p,{c:.8,g:.92});
+ const avg=Math.min(a.f,900);return{avg,low:l.f,min:l.f*.82,end:e.f,norm:avg*1.06,c:a.c,g:a.g}}
+function conf(s){let c=Math.min(s.cpu.conf,s.gpu.conf);if(s.mhz<2666||s.gb<16||s.cfg=='1x16')c--;return Math.max(0,c)}
+const CL=['nizka','srednja','visoka'],CR=[.25,.15,.08];
+const hz=(r,t)=>r.avg>=t&&r.low>=t*.8?['Da','ok']:r.avg>=t*.85?['Delno','wn']:['Ne','er'];
+// ===== POMOŽNO =====
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let custom=LS.get('ffc_custom',[]),saved=LS.get('ffc_saved',[]),hist=LS.get('ffc_hist',[]);
+const CPUS=()=>CPU0.concat(custom.filter(x=>x.type=='cpu')),GPUS=()=>GPU0.concat(custom.filter(x=>x.type=='gpu'));
+const list=k=>k=='cpu'?CPUS():GPUS(),find=(k,n)=>list(k).find(x=>x.name==n);
+const def=()=>({cpu:CPU0.find(x=>x.name=='Ryzen 5 5600'),gpu:GPU0.find(x=>x.name=='GeForce RTX 3060'),gb:16,mhz:3200,cfg:'2x8',res:'1080p',mode:'dx12',preset:'Medium'});
+const clone=s=>JSON.parse(JSON.stringify(s));
+const r0=n=>Math.round(n);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+// ===== OBRAZEC =====
+const opt=(a,v)=>a.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('');
+const comp=(k,l)=>`<div class="f comp" data-k="${k}"><label>${l}</label><input class="q" placeholder="Išči ..." aria-label="Iskanje ${l}"><select class="s" aria-label="${l}"></select><label class="chk"><input type="checkbox" class="man"> Ročni vnos</label><div class="mn hid"><input class="mnm" placeholder="Ime komponente"><input class="msc" type="number" min="1" placeholder="Ocena FPS (glej opombo)"><small>${k=='cpu'?'FPS, ki ga procesor zmore v DX11 High':'FPS pri 1080p, DX11 Epic'}</small></div></div>`;
+const fld=(f,l,h)=>`<div class="f" data-f="${f}"><label>${l}</label>${h}</div>`;
+function build(el,st,cb){
+ el.innerHTML=`<div class="grid">${comp('cpu','CPU (procesor)')}${comp('gpu','GPU (grafična kartica)')}
+ ${fld('gb','RAM (GB)',`<select data-f="gb">${opt([8,16,32,64],st.gb)}</select>`)}
+ ${fld('mhz','RAM hitrost (MHz)',`<input data-f="mhz" type="number" min="1600" max="10000" step="100">`)}
+ ${fld('cfg','RAM konfiguracija',`<select data-f="cfg">${opt(Object.keys(CFG),st.cfg)}</select>`)}
+ ${fld('res','Ločljivost',`<select data-f="res">${opt(Object.keys(resG),st.res)}</select>`)}
+ ${fld('mode','Način igranja',`<select data-f="mode">${Object.entries(MODES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`)}
+ ${fld('preset','Grafične nastavitve',`<select data-f="preset">${opt(Object.keys(cpuP),st.preset)}</select>`)}</div>`;
+ const fill=k=>{const c=el.querySelector(`.comp[data-k=${k}]`),q=c.querySelector('.q').value.toLowerCase(),s=c.querySelector('.s');
+  const o=list(k).filter(x=>(x.name+x.brand).toLowerCase().includes(q));
+  s.innerHTML=o.map(x=>`<option value="${esc(x.name)}"${x.name==st[k].name?' selected':''}>${esc(x.name)} (${x.brand}${x.conf==0?', ročno':''})</option>`).join('');return o};
+ const sync=()=>{['cpu','gpu'].forEach(k=>{const c=el.querySelector(`.comp[data-k=${k}]`),m=!!st[k].manual;c.querySelector('.man').checked=m;c.querySelector('.mn').classList.toggle('hid',!m);c.querySelector('.q').value='';
+  c.querySelector('.mnm').value=m?st[k].name:'';c.querySelector('.msc').value=m?st[k].score:'';fill(k);c.querySelector('.s').classList.toggle('hid',m);c.querySelector('.q').classList.toggle('hid',m)});
+  el.querySelectorAll('[data-f] [data-f],input[data-f],select[data-f]').forEach(i=>{if(i.dataset.f)i.value=st[i.dataset.f]});
+  el.querySelector('select[data-f=preset]').disabled=st.mode!='dx11'&&st.mode!='dx12'};
+ const h=e=>{const t=e.target,c=t.closest('.comp');
+  if(c){const k=c.dataset.k;
+   if(t.classList.contains('q')){const o=fill(k);if(o.length){st[k]=o[0];fill(k)}}
+   else if(t.classList.contains('s'))st[k]=find(k,t.value);
+   else if(t.classList.contains('man')){if(t.checked){st[k]={name:'Ročni vnos',score:k=='cpu'?300:150,conf:0,manual:1,type:k,brand:''}}else st[k]=list(k)[0];sync()}
+   else{const n=c.querySelector('.mnm').value||'Ročni vnos',v=Math.max(1,+c.querySelector('.msc').value||1);st[k]={name:n,score:v,conf:0,manual:1,type:k,brand:''}}
+  }else if(t.dataset.f){const f=t.dataset.f;st[f]=t.type=='number'||f=='gb'?+t.value:t.value;if(f=='cfg'){st.gb=CFG[st.cfg];sync()}if(f=='mode')sync();if(f=='mhz'&&e.type=='change'&&!(st.mhz>0))st.mhz=3200}
+  cb&&cb(st)};
+ el.addEventListener('input',h);el.addEventListener('change',h);sync();return sync}
+// ===== REZULTATI =====
+function resHTML(s){const r=calc(s),cf=conf(s),rg=CR[cf],b=r.c/r.g,bn=b<.87?['CPU bottleneck: procesor omejuje grafično kartico.','wn']:b>1.15?['GPU bottleneck: grafična kartica je omejitev, procesor ima rezervo.','wn']:['Dobro uravnotežena konfiguracija.','ok'];
+ const sc=SC.map(x=>({n:x[0],r:calc(s,x[1],x[2])})),mx=Math.max(...sc.map(x=>x.r.avg),1);
+ const C=(l,v,cl)=>`<div class="card ${cl||''}"><small>${l}</small><div class="n"><span class="cnt" data-n="${r0(v)}">0</span></div><small>FPS</small></div>`;
+ return `<div class="panel"><h2>Rezultati <span class="badge">OCENA · zanesljivost: ${CL[cf]}</span></h2>
+ <div class="cards">${C('Povprečni FPS',r.avg,'big')}${C('Minimalni FPS',r.min)}${C('1% Low FPS',r.low)}${C('Endgame (zadnji krogi)',r.end)}${C('Običajno igranje',r.norm)}</div>
+ <p class="mu">Ocenjen razpon povprečja: ${r0(r.avg*(1-rg))}–${r0(r.avg*(1+rg))} FPS. Nižja zanesljivost pomeni, da je ena od komponent ocenjena iz podobnih modelov, vnesena ročno ali pa je RAM pod 16 GB, počasen ali v enem kanalu.</p>
+ <div class="note ${bn[1]}">${bn[0]} (CPU omejitev ≈ ${r0(r.c)}, GPU omejitev ≈ ${r0(r.g)} FPS)</div>
+ <h2>Primernost za monitor</h2><div class="cards">${[144,240,360].map(t=>{const h=hz(r,t);return `<div class="card hz"><small>${t} Hz</small><b class="${h[1]}">${h[0]}</b><small>${h[0]=='Da'?'Povprečje in 1% low zadostujeta':h[0]=='Delno'?'Povprečje blizu cilja':'Premalo FPS'}</small></div>`}).join('')}</div>
+ <h2>Fortnite nastavitve</h2>${sc.map(x=>`<div class="bl"><span>${x.n}</span><b><span class="cnt" data-n="${r0(x.r.avg)}">0</span> FPS <span class="mu">(1% low ${r0(x.r.low)})</span></b></div><div class="bar"><i data-w="${x.r.avg/mx*100}"></i></div><div class="bar" style="height:6px;margin-top:-6px"><i class="l" data-w="${x.r.low/mx*100}"></i></div>`).join('')}
+ <p class="mu">Svetlejša črta: povprečje, temnejša: 1% low. Vse vrednosti so modelske ocene iz javnih benchmarkov, ne izmerjene meritve.</p></div>`}
+function anim(el){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ el.querySelectorAll('.cnt').forEach(c=>{const n=+c.dataset.n;if(rm){c.textContent=n;return}const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/800);c.textContent=r0(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w+'%')))}
+const txt=s=>{const r=calc(s);return `Fortnite FPS Calculator (OCENA, ne benchmark)\nCPU: ${s.cpu.name}\nGPU: ${s.gpu.name}\nRAM: ${s.gb} GB ${s.mhz} MHz (${s.cfg})\n${s.res} · ${MODES[s.mode]}${s.mode=='perf'?'':' · '+s.preset}\nPovprečje: ${r0(r.avg)} FPS | Min: ${r0(r.min)} | 1% Low: ${r0(r.low)} | Endgame: ${r0(r.end)} | Običajno: ${r0(r.norm)}\nZanesljivost: ${CL[conf(s)]}`};
+function copy(t){const done=()=>toast('Kopirano v odložišče');const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast('Kopiranje ni uspelo')}a.remove()};
+ navigator.clipboard?navigator.clipboard.writeText(t).then(done,fb):fb()}
+// ===== KALKULATOR =====
+let S=def(),syncS;
+function initCalc(){const el=$('#t-calc');el.innerHTML=`<div class="panel"><h2>Konfiguracija</h2><div id="cf"></div>
+ <div class="row"><button class="btn main" id="go">CALCULATE FPS</button><button class="btn" id="rs">Ponastavi</button><button class="btn" id="cp">Kopiraj rezultate</button></div>
+ <div class="row"><input id="sn" placeholder="Ime konfiguracije" aria-label="Ime konfiguracije"><button class="btn" id="sv">Shrani konfiguracijo</button></div></div><div id="rz"></div>`;
+ syncS=build($('#cf'),S);
+ $('#go').onclick=()=>{const rz=$('#rz');rz.innerHTML=resHTML(S);anim(rz);hist.unshift({t:Date.now(),cfg:clone(S)});hist=hist.slice(0,30);LS.set('ffc_hist',hist);renderSav()};
+ $('#rs').onclick=()=>{S=def();initCalc();toast('Ponastavljeno')};
+ $('#cp').onclick=()=>copy(txt(S));
+ $('#sv').onclick=()=>{const n=$('#sn').value.trim()||S.cpu.name+' + '+S.gpu.name;saved.unshift({id:Date.now(),name:n,cfg:clone(S)});LS.set('ffc_saved',saved);renderSav();toast('Shranjeno: '+n)}}
+// ===== PRIMERJAVA =====
+let A=def(),B=def();B.cpu=CPU0.find(x=>x.name=='Core i5-13600K');B.gpu=GPU0.find(x=>x.name=='GeForce RTX 4070');let cmode='full';
+function initCmp(){const el=$('#t-cmp');el.innerHTML=`<div class="panel"><h2>Primerjava dveh konfiguracij</h2><div class="seg">${[['full','Celoten računalnik A proti B'],['cpu','CPU A proti CPU B'],['gpu','GPU A proti GPU B']].map(x=>`<label><input type="radio" name="cm" value="${x[0]}"${x[0]==cmode?' checked':''}>${x[1]}</label>`).join('')}</div>
+ <div class="two"><div><h2>Konfiguracija A</h2><div id="ca"></div></div><div><h2>Konfiguracija B</h2><div id="cb" class="m-${cmode}"></div></div></div></div><div id="cr"></div>`;
+ const up=()=>{const b=cmode=='cpu'?Object.assign(clone(A),{cpu:B.cpu}):cmode=='gpu'?Object.assign(clone(A),{gpu:B.gpu}):B;const ra=calc(A),rb=calc(b),d=rb.avg-ra.avg,p=d/ra.avg*100,cl=d>=0?'up':'dn';
+  const n=x=>cmode=='cpu'?x.cpu.name:cmode=='gpu'?x.gpu.name:x.cpu.name+' + '+x.gpu.name;
+  const rows=[['Povprečni FPS','avg'],['1% Low','low'],['Minimalni','min'],['Endgame','end'],['Običajno igranje','norm']],mx=Math.max(ra.avg,rb.avg,1);
+  $('#cr').innerHTML=`<div class="panel"><h2>Razlika <span class="badge">OCENA</span></h2><div class="cards"><div class="card big"><small>${esc(n(A))} (A)</small><div class="n"><span class="cnt" data-n="${r0(ra.avg)}">0</span></div></div><div class="card big"><small>${esc(n(b))} (B)</small><div class="n"><span class="cnt" data-n="${r0(rb.avg)}">0</span></div></div>
+  <div class="card"><small>Razlika FPS (B proti A)</small><div class="n ${cl}">${d>=0?'+':''}${r0(d)}</div></div><div class="card"><small>Sprememba</small><div class="n ${cl}">${p>=0?'+':''}${p.toFixed(1)}%</div></div></div>
+  <div class="bl"><span>A</span><b>${r0(ra.avg)}</b></div><div class="bar"><i data-w="${ra.avg/mx*100}"></i></div><div class="bl"><span>B</span><b>${r0(rb.avg)}</b></div><div class="bar"><i class="l" data-w="${rb.avg/mx*100}"></i></div>
+  ${rows.map(r=>{const x=ra[r[1]],y=rb[r[1]],q=(y/x-1)*100;return `<div class="li"><span>${r[0]}</span><span>${r0(x)} → ${r0(y)} FPS <b class="${q>=0?'up':'dn'}">${q>=0?'+':''}${q.toFixed(1)}%</b></span></div>`}).join('')}
+  <p class="mu">Zanesljivost A: ${CL[conf(A)]}, B: ${CL[conf(b)]}. Primerjava je modelska ocena.</p></div>`;anim($('#cr'))};
+ build($('#ca'),A,up);build($('#cb'),B,up);
+ el.querySelectorAll('[name=cm]').forEach(r=>r.onchange=()=>{cmode=r.value;$('#cb').className='m-'+cmode;up()});up()}
+// ===== SHRANJENO, ZGODOVINA, VEČ KONFIGURACIJ =====
+function renderSav(){const el=$('#t-sav'),sel=new Set([...el.querySelectorAll('.pk:checked')].map(i=>+i.value));
+ const fm=d=>new Date(d).toLocaleString('sl-SI');
+ el.innerHTML=`<div class="panel"><h2>Shranjene konfiguracije</h2>${saved.length?saved.map(x=>`<div class="li"><label class="chk"><input type="checkbox" class="pk" value="${x.id}"${sel.has(x.id)?' checked':''}><span><b>${esc(x.name)}</b><br><small class="mu">${esc(x.cfg.cpu.name)} · ${esc(x.cfg.gpu.name)} · ${x.cfg.gb} GB · ${x.cfg.res}</small></span></label><span><button class="btn" data-l="${x.id}">Naloži</button> <button class="btn" data-d="${x.id}">Izbriši</button></span></div>`).join(''):'<p class="mu">Ni shranjenih konfiguracij. V kalkulatorju vnesite ime in izberite „Shrani konfiguracijo“.</p>'}
+ <div class="row"><button class="btn main" id="mc">Primerjaj izbrane</button></div><div id="mr"></div></div>
+ <div class="panel"><h2>Zgodovina izračunov</h2>${hist.length?hist.map((x,i)=>`<div class="li"><span><b>${r0(calc(x.cfg).avg)} FPS</b> <small class="mu">${esc(x.cfg.cpu.name)} · ${esc(x.cfg.gpu.name)} · ${x.cfg.res} · ${MODES[x.cfg.mode]} · ${fm(x.t)}</small></span><button class="btn" data-h="${i}">Naloži</button></div>`).join('')+'<div class="row"><button class="btn" id="ch">Počisti zgodovino</button></div>':'<p class="mu">Zgodovina je prazna. Kliknite CALCULATE FPS.</p>'}</div>`;
+ const load=c=>{S=clone(c);initCalc();tab('calc');toast('Konfiguracija naložena')};
+ el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>load(saved.find(x=>x.id==b.dataset.l).cfg));
+ el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{saved=saved.filter(x=>x.id!=b.dataset.d);LS.set('ffc_saved',saved);renderSav()});
+ el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>load(hist[+b.dataset.h].cfg));
+ const ch=$('#ch');if(ch)ch.onclick=()=>{hist=[];LS.set('ffc_hist',hist);renderSav()};
+ $('#mc').onclick=()=>{const ids=[...el.querySelectorAll('.pk:checked')].map(i=>+i.value),it=saved.filter(x=>ids.includes(x.id));
+  if(it.length<2){$('#mr').innerHTML='<div class="note">Izberite vsaj dve shranjeni konfiguraciji.</div>';return}
+  const rs=it.map(x=>({n:x.name,r:calc(x.cfg),c:conf(x.cfg)})).sort((a,b)=>b.r.avg-a.r.avg),top=rs[0].r.avg;
+  $('#mr').innerHTML=rs.map((x,i)=>`<div class="bl"><span>${i+1}. ${esc(x.n)} <span class="badge">${CL[x.c]}</span></span><b>${r0(x.r.avg)} FPS <span class="mu">(1% low ${r0(x.r.low)}${i?`, ${((x.r.avg/top-1)*100).toFixed(1)}%`:''})</span></b></div><div class="bar"><i data-w="${x.r.avg/top*100}"></i></div>`).join('');anim($('#mr'))}}
+// ===== DODAJ KOMPONENTO =====
+function renderAdd(){const el=$('#t-add');
+ el.innerHTML=`<div class="panel"><h2>Dodaj nov procesor ali grafično kartico</h2><div class="grid"><div class="f"><label>Vrsta</label><select id="at"><option value="cpu">CPU</option><option value="gpu">GPU</option></select></div><div class="f"><label>Ime</label><input id="an" placeholder="npr. Ryzen 5 9600"></div><div class="f"><label>Znamka</label><select id="ab"><option>AMD</option><option>NVIDIA</option><option>Intel</option></select></div><div class="f"><label>Ocena FPS (CPU: DX11 High, omejeno s procesorjem. GPU: 1080p DX11 Epic)</label><input id="as" type="number" min="1" placeholder="npr. 350"></div></div>
+ <div class="row"><button class="btn main" id="ad">Dodaj komponento</button></div><p class="mu">Ročno dodane komponente imajo nizko zanesljivost. Vrednost najdete s primerjavo s podobnim modelom.</p></div>
+ <div class="panel"><h2>Moje komponente</h2>${custom.length?custom.map((x,i)=>`<div class="li"><span><b>${esc(x.name)}</b> <small class="mu">${x.type.toUpperCase()} · ${x.brand} · ${x.score} FPS</small></span><button class="btn" data-x="${i}">Odstrani</button></div>`).join(''):'<p class="mu">Še ni dodanih komponent.</p>'}</div>`;
+ $('#ad').onclick=()=>{const n=$('#an').value.trim(),s=+$('#as').value,t=$('#at').value;
+  if(!n||!(s>0)){toast('Vnesite ime in oceno FPS');return}
+  if(list(t).some(x=>x.name.toLowerCase()==n.toLowerCase())){toast('Komponenta s tem imenom že obstaja');return}
+  custom.push({name:n,brand:$('#ab').value,score:s,conf:0,type:t});LS.set('ffc_custom',custom);renderAdd();initCalc();initCmp();toast('Dodano: '+n)};
+ el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{custom.splice(+b.dataset.x,1);LS.set('ffc_custom',custom);renderAdd();toast('Odstranjeno')})}
+// ===== ZAVIHKI =====
+const TABS=[['calc','Kalkulator'],['cmp','Primerjava'],['sav','Shranjeno in zgodovina'],['add','Dodaj komponento']];
+function tab(t){TABS.forEach(x=>{$('#t-'+x[0]).classList.toggle('hid',x[0]!=t);$('#nv-'+x[0]).classList.toggle('on',x[0]==t)})}
+$('#nav').innerHTML=TABS.map(x=>`<button id="nv-${x[0]}">${x[1]}</button>`).join('');
+TABS.forEach(x=>$('#nv-'+x[0]).onclick=()=>tab(x[0]));
+initCalc();initCmp();renderSav();renderAdd();tab('calc');
+</script>
+</body>
+</html>
